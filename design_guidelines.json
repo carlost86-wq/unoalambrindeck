@@ -1,0 +1,126 @@
+{
+  "project_name": "Premium Installation Services Mexico",
+  "theme": "dark",
+  "archetype": "5 (Luxury)",
+  "language": "es",
+  "design_philosophy": "Earthy Luxury / Dark Modern. Deep, moody obsidian backgrounds contrasted with rich, warm wood tones to highlight the premium quality of decks, lambrin, and SPC installations. Rely on texture (noise, wood grain) and dramatic lighting over flat colors. Asymmetrical bento grids to showcase the portfolio.",
+  "typography": {
+    "fonts": {
+      "heading": "Playfair Display",
+      "body": "Outfit",
+      "import_url": "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    },
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-serif tracking-tight text-bone-100",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-serif tracking-tight text-bone-100",
+      "h3": "text-xl sm:text-2xl font-serif text-bone-200",
+      "body": "text-base font-sans text-neutral-400 leading-relaxed",
+      "overline": "text-xs font-sans uppercase tracking-[0.2em] text-wood-400 font-semibold"
+    }
+  },
+  "colors": {
+    "background": {
+      "base": "#0A0A0A",
+      "surface": "#141414",
+      "surface_elevated": "#1A1A1A"
+    },
+    "brand": {
+      "wood_light": "#C08A53",
+      "wood_base": "#8B5A2B",
+      "wood_dark": "#5C3A18"
+    },
+    "text": {
+      "primary": "#F5F5F0",
+      "secondary": "#A3A3A3",
+      "accent": "#C08A53"
+    },
+    "status": {
+      "whatsapp": "#25D366",
+      "error": "#EF4444"
+    }
+  },
+  "layout": {
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "spacing": {
+      "section_y": "py-20 lg:py-32",
+      "gap_grid": "gap-8 lg:gap-12",
+      "gap_bento": "gap-4 lg:gap-6"
+    },
+    "bento_grid": {
+      "description": "Use MODE A (TETRIS GRID) for the Portfolio and Services sections.",
+      "classes": "grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 gap-6",
+      "item_hero": "col-span-full md:col-span-8 row-span-2",
+      "item_tall": "col-span-full md:col-span-4 row-span-2",
+      "item_square": "col-span-full md:col-span-4 row-span-1"
+    }
+  },
+  "surface_strategies": {
+    "cards": {
+      "default": "bg-[#141414] border border-white/5 rounded-none p-8 transition-all duration-300",
+      "hover": "hover:border-wood-base/50 hover:bg-[#1A1A1A] hover:-translate-y-1"
+    },
+    "glassmorphism": {
+      "header": "backdrop-blur-xl bg-black/60 border-b border-white/10 sticky top-0 z-50"
+    },
+    "images": {
+      "overlay_hero": "absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent",
+      "overlay_card": "absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-all duration-500"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-wood-base hover:bg-wood-light text-white font-sans rounded-none px-8 py-4 transition-colors duration-300 flex items-center justify-center gap-2",
+      "secondary": "bg-transparent border border-white/20 hover:border-wood-base text-white font-sans rounded-none px-8 py-4 transition-colors duration-300",
+      "whatsapp": "bg-[#25D366] hover:bg-[#20BD5A] text-white font-sans rounded-full px-6 py-3 transition-all duration-300 shadow-lg shadow-[#25D366]/20 fixed bottom-6 right-6 z-50 flex items-center gap-2"
+    },
+    "inputs": {
+      "default": "bg-black/50 border border-white/10 text-white rounded-none focus:ring-1 focus:ring-wood-base focus:border-wood-base h-12"
+    }
+  },
+  "media": {
+    "hero": {
+      "url": "https://images.pexels.com/photos/13722826/pexels-photo-13722826.jpeg",
+      "alt": "Elegant modern living room",
+      "usage": "Main hero background. Use strong dark gradient overlay so white text is highly readable."
+    },
+    "service_deck": {
+      "url": "https://images.pexels.com/photos/33312429/pexels-photo-33312429.jpeg",
+      "alt": "Contemporary wood patio deck",
+      "usage": "Services grid: Deck para piso / exterior"
+    },
+    "service_lambrin": {
+      "url": "https://images.pexels.com/photos/14975208/pexels-photo-14975208.jpeg",
+      "alt": "Vertical wood wall panels",
+      "usage": "Services grid: Lambrin interior / exterior"
+    },
+    "service_spc": {
+      "url": "https://images.unsplash.com/photo-1585128792020-803d29415281",
+      "alt": "Modern wood floor living room",
+      "usage": "Services grid: Piso SPC y paneles"
+    },
+    "contact_bg": {
+      "url": "https://images.pexels.com/photos/16239257/pexels-photo-16239257.jpeg",
+      "alt": "Minimalist dark architecture",
+      "usage": "Background for the Contact / Location section. Use heavy dark overlay."
+    }
+  },
+  "testing": {
+    "attributes": "All interactive elements (buttons, form inputs, nav links) MUST include a 'data-testid' attribute (e.g., data-testid='hero-cta-button', data-testid='contact-form-submit')."
+  },
+  "instructions_to_main_agent": [
+    "Build a single-page marketing application in Spanish.",
+    "Implement the 'Playfair Display' and 'Outfit' fonts via Google Fonts in the index.html or global css.",
+    "Configure Tailwind with the exact color hex codes provided in the 'colors' section. Define 'wood' as the primary brand color.",
+    "Create a sticky glassmorphism header with navigation links (Servicios, Portafolio, Testimonios, Contacto).",
+    "Hero Section: Must use the hero image URL with a dark gradient overlay. H1 must be 'Instalación Premium de Deck y Lambrin en Todo México' (or similar elegant copy). Include primary CTA.",
+    "Services Section: Use a bento grid or elegant cards to display Deck, Lambrin, Piso SPC, etc., using the provided service image URLs.",
+    "Portfolio Section: Use an asymmetrical masonry or Tetris grid to show high-end installations. Reuse the provided images if needed to fill the gallery.",
+    "About/Why Us Section: Focus on elegance, premium materials, and professional service.",
+    "Testimonials Section: Elegant dark cards with subtle wood accents. Use star ratings.",
+    "Contact Section: Include a functional-looking form (HTML/Tailwind), the office address ('Av. Paseo de los Girasoles 117, Privadas del Sauce 2, Escobedo NL 66053'), and an embedded Google Map iframe if possible, or just a stylized map container.",
+    "WhatsApp CTA: Implement a floating WhatsApp button in the bottom right corner.",
+    "Do NOT use 'Inter', 'Roboto', or generic fonts. Strictly adhere to the Anti-AI Designer spacing rules (p-8, p-12, py-20, etc.).",
+    "Ensure all text has a minimum 4.5:1 contrast ratio against backgrounds.",
+    "Include 'data-testid' on all buttons and form fields."
+  ]
+}
