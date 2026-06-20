@@ -1,12 +1,13 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
+import asyncio
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, EmailStr
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
 
@@ -19,54 +20,93 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+# Email config (optional - stored in DB always, emailed only if key present)
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '')
+SENDER_EMAIL = os.environ.get('SENDER_EMAIL', 'onboarding@resend.dev')
+NOTIFY_EMAIL = os.environ.get('NOTIFY_EMAIL', 'ctorres@unoaproyectos.com')
 
-# Create a router with the /api prefix
+app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
+logging.basicConfig(level=logging.INFO,
+                    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+
+# ---------------- Models ----------------
+class ContactCreate(BaseModel):
+    nombre: str
+    telefono: str
+    email: EmailStr
+    servicio: Optional[str] = ""
+    mensaje: str
+
+
+class Contact(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    nombre: str
+    telefono: str
+    email: str
+    servicio: str = ""
+    mensaje: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
 
-# Add your routes to the router instead of directly to app
+def build_email_html(c: Contact) -> str:
+    return f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #eee;">
+      <div style="background:#8B5A2B;color:#fff;padding:20px;">
+        <h2 style="margin:0;">Nueva solicitud de contacto</h2>
+      </div>
+      <table style="width:100%;border-collapse:collapse;padding:20px;">
+        <tr><td style="padding:12px;border-bottom:1px solid #eee;"><b>Nombre</b></td><td style="padding:12px;border-bottom:1px solid #eee;">{c.nombre}</td></tr>
+        <tr><td style="padding:12px;border-bottom:1px solid #eee;"><b>Teléfono</b></td><td style="padding:12px;border-bottom:1px solid #eee;">{c.telefono}</td></tr>
+        <tr><td style="padding:12px;border-bottom:1px solid #eee;"><b>Email</b></td><td style="padding:12px;border-bottom:1px solid #eee;">{c.email}</td></tr>
+        <tr><td style="padding:12px;border-bottom:1px solid #eee;"><b>Servicio</b></td><td style="padding:12px;border-bottom:1px solid #eee;">{c.servicio or '-'}</td></tr>
+        <tr><td style="padding:12px;"><b>Mensaje</b></td><td style="padding:12px;">{c.mensaje}</td></tr>
+      </table>
+    </div>
+    """
+
+
+async def try_send_email(c: Contact):
+    if not RESEND_API_KEY:
+        return
+    try:
+        import resend
+        resend.api_key = RESEND_API_KEY
+        params = {
+            "from": SENDER_EMAIL,
+            "to": [NOTIFY_EMAIL],
+            "subject": f"Nueva solicitud de {c.nombre}",
+            "html": build_email_html(c),
+        }
+        await asyncio.to_thread(resend.Emails.send, params)
+    except Exception as e:
+        logger.error(f"Email send failed: {e}")
+
+
+# ---------------- Routes ----------------
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Unoa Proyectos API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+@api_router.post("/contact", response_model=Contact)
+async def create_contact(payload: ContactCreate):
+    contact = Contact(**payload.model_dump())
+    doc = contact.model_dump()
+    await db.contacts.insert_one(doc)
+    await try_send_email(contact)
+    return contact
 
-# Include the router in the main app
+
+@api_router.get("/contacts", response_model=List[Contact])
+async def list_contacts():
+    items = await db.contacts.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return items
+
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,12 +117,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

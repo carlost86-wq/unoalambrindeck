@@ -95,6 +95,41 @@ if (isDevServer) {
       throw err;
     }
   }
+
+  // webpack-dev-server v5 compatibility: strip deprecated v4 middleware options
+  const prevDevServer = webpackConfig.devServer;
+  webpackConfig.devServer = (devServerConfig) => {
+    let cfg = typeof prevDevServer === "function"
+      ? prevDevServer(devServerConfig)
+      : (prevDevServer || devServerConfig);
+    if (cfg) {
+      const before = cfg.onBeforeSetupMiddleware;
+      const after = cfg.onAfterSetupMiddleware;
+      if (before || after) {
+        const prevSetup = cfg.setupMiddlewares;
+        cfg.setupMiddlewares = (middlewares, devServer) => {
+          if (before) before(devServer);
+          let result = middlewares;
+          if (prevSetup) result = prevSetup(middlewares, devServer);
+          if (after) after(devServer);
+          return result;
+        };
+        delete cfg.onBeforeSetupMiddleware;
+        delete cfg.onAfterSetupMiddleware;
+      }
+      // https -> server (webpack-dev-server v5)
+      if (typeof cfg.https !== "undefined") {
+        if (cfg.https) {
+          cfg.server = {
+            type: "https",
+            options: typeof cfg.https === "object" ? cfg.https : {},
+          };
+        }
+        delete cfg.https;
+      }
+    }
+    return cfg;
+  };
 }
 
 module.exports = webpackConfig;
