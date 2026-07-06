@@ -2,9 +2,9 @@
 export const BUSINESS = {
   name: "Unoa Proyectos",
   tagline: "Instalación Premium de Deck y Lambrin",
-  phone: "+52 81 1234 5678",
-  phoneRaw: "528112345678",
-  whatsapp: "528112345678",
+  phone: "+52 81 3648 5320",
+  phoneRaw: "528136485320",
+  whatsapp: "528136485320",
   email: "ctorres@unoaproyectos.com",
   address: "Av. Paseo de los Girasoles 117, Privadas del Sauce 2, Escobedo, N.L. 66053",
   hours: "Lun – Vie: 9:00 – 18:00 · Sáb: 9:00 – 14:00",
